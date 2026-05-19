@@ -62,3 +62,61 @@ def optimize_portfolio(objective_function, expected_returns, cov_matrix, additio
     )
 
     return result
+
+
+def get_efficient_frontier(
+    expected_returns,
+    cov_matrix,
+    min_return,
+    max_return,
+    n_points=100
+):
+    """
+    Construct efficient frontier portfolios.
+    """
+
+    target_returns = np.linspace(
+        min_return,
+        max_return,
+        n_points
+    )
+
+    efficient_portfolios = []
+
+    for target_return in target_returns:
+
+        constraints = (
+            {
+                "type": "eq",
+                "fun": lambda w:
+                    get_portfolio_stats(
+                        w,
+                        expected_returns,
+                        cov_matrix
+                    )[0] - target_return
+            },
+        )
+
+        result = optimize_portfolio(
+            minimum_variance,
+            expected_returns,
+            cov_matrix,
+            additional_constraints=constraints
+        )
+
+        weights = result.x
+
+        portfolio_return, portfolio_std = (
+            get_portfolio_stats(
+                weights,
+                expected_returns,
+                cov_matrix
+            )
+        )
+
+        efficient_portfolios.append([
+            portfolio_std,
+            portfolio_return
+        ])
+
+    return np.array(efficient_portfolios)
